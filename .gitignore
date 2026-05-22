@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Local database
+jobportalflask/instance/*.db
+
+# Uploaded resumes and user data
+jobportalflask/app/uploads/resumes/
+
+# IDE
+.vscode/
