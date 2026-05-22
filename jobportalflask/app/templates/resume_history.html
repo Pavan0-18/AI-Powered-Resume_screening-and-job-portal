@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Resume Upload History{% endblock %}
+
+{% block content %}
+<h2>📜 Your Resume Upload History</h2>
+
+{% if resumes %}
+  <table class="table mt-4">
+    <thead>
+      <tr>
+        <th>Uploaded At</th>
+        <th>File Name</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for resume in resumes %}
+        <tr>
+          <td>{{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ resume.filename }}</td>
+          <td>
+            <a href="{{ url_for('static', filename='uploads/' + resume.filename) }}" target="_blank" class="btn btn-sm btn-outline-info">View</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>You haven't uploaded any resumes yet.</p>
+{% endif %}
+
+<a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+{% endblock %}

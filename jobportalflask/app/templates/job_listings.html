@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Available Jobs{% endblock %}
+
+{% block content %}
+<h2>📄 Job Listings</h2>
+
+{% if jobs %}
+  <div class="list-group mt-4">
+    {% for job in jobs %}
+      <div class="list-group-item">
+        <h5>{{ job.title }}</h5>
+        <p>{{ job.description[:200] }}...</p>
+        <small>
+          <strong>Location:</strong> {{ job.location }} |
+          <strong>Experience:</strong> {{ job.experience_required }} |
+          <strong>Education:</strong> {{ job.education_required }}
+        </small><br>
+
+        <form method="POST" action="{{ url_for('main.apply_job', job_id=job.id) }}" class="d-inline">
+          <button type="submit" class="btn btn-sm btn-primary mt-2">Apply</button>
+        </form>
+        <a href="{{ url_for('main.save_job', job_id=job.id) }}" class="btn btn-sm btn-outline-secondary mt-2">Save</a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No jobs available currently.</p>
+{% endif %}
+
+<a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+{% endblock %}

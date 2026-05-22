@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>AI Career Counseling Chatbot</h2>
+
+    <div id="chat" class="mb-3 border p-3" style="height: 300px; overflow-y: auto; background: #f9f9f9;"></div>
+    <div id="chat-error" class="alert alert-danger" style="display:none;"></div>
+    <form id="chat-form">
+        <div class="input-group">
+            <input type="text" id="chat-input" class="form-control" placeholder="Ask a question..." required>
+            <button type="submit" class="btn btn-primary">Send</button>
+        </div>
+    </form>
+    <div id="chat-loading" style="display:none;" class="mt-2"><span class="spinner-border spinner-border-sm"></span> AI is thinking...</div>
+</div>
+
+<script>
+const chatForm = document.getElementById('chat-form');
+const chatInput = document.getElementById('chat-input');
+const chatBox = document.getElementById('chat');
+const chatLoading = document.getElementById('chat-loading');
+const chatError = document.getElementById('chat-error');
+
+chatForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const userMessage = chatInput.value.trim();
+    if (!userMessage) return;
+
+    // Show user message
+    chatBox.innerHTML += `<div><strong>You:</strong> ${userMessage}</div>`;
+    chatInput.value = '';
+    chatError.style.display = 'none';
+    chatLoading.style.display = 'block';
+
+    try {
+        const res = await fetch('/chatbot/api', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message: userMessage})
+        });
+
+        const data = await res.json();
+        chatBox.innerHTML += `<div><strong>AI:</strong> ${data.response}</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+        chatLoading.style.display = 'none';
+    } catch (err) {
+        chatBox.innerHTML += `<div><strong>AI:</strong> Failed to respond.</div>`;
+        chatError.textContent = 'Error: Could not connect to the AI backend.';
+        chatError.style.display = 'block';
+        chatLoading.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

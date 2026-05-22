@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Saved Jobs{% endblock %}
+
+{% block content %}
+<h2>🔖 Saved Jobs</h2>
+
+{% if jobs %}
+  <div class="list-group">
+    {% for saved in jobs %}
+      <div class="list-group-item">
+        <h5>{{ saved.job.title }}</h5>
+        <p>{{ saved.job.description[:150] }}...</p>
+        <small><strong>Location:</strong> {{ saved.job.location }} | <strong>Experience:</strong> {{ saved.job.experience_required }}</small>
+        <br>
+        <a href="{{ url_for('main.apply_job', job_id=saved.job.id) }}" class="btn btn-sm btn-primary mt-2">Apply Now</a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No saved jobs yet. Go explore!</p>
+{% endif %}
+
+<a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+{% endblock %}

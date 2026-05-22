@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-sm p-4">
+        <h2 class="mb-4 text-center">Resume Analysis Results</h2>
+
+        <div class="mb-3">
+            <h5>🎯 Predicted Job Title</h5>
+            <p class="text-primary fw-bold">{{ job_title }}</p>
+        </div>
+
+        <div class="mb-3">
+            <h5>📊 Match Score</h5>
+            <p class="text-success fw-bold">{{ match_score }}%</p>
+        </div>
+
+        <div class="mb-3">
+            <h5>🛠️ Extracted Skills</h5>
+            {% if extracted_skills %}
+                <ul class="list-group">
+                    {% for skill in extracted_skills %}
+                        <li class="list-group-item">{{ skill }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No skills detected.</p>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <h5>🚧 Skill Gaps</h5>
+            {% if skill_gaps %}
+                <ul class="list-group">
+                    {% for gap in skill_gaps %}
+                        <li class="list-group-item">{{ gap }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">No major skill gaps identified.</p>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <h5>🧠 AI Counseling Advice</h5>
+            <div class="alert alert-info">
+                {{ ai_advice | safe }}
+            </div>
+            {% if analysis_time %}
+            <small class="text-muted">Analysis completed in {{ analysis_time }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <h5>💡 Personalized Advice</h5>
+            {% if personal_advice %}
+                <ul class="list-group">
+                    {% for advice in personal_advice %}
+                        <li class="list-group-item">{{ advice }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">No additional advice.</p>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <h5>🔎 Suggested Jobs for You</h5>
+            {% if suggested_jobs %}
+                <ul class="list-group">
+                    {% for job in suggested_jobs %}
+                        <li class="list-group-item">{{ job }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">No suggestions available.</p>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <h5>📄 Full Resume Text</h5>
+            <div class="border p-3" style="background-color: #f8f9fa;">
+                <pre style="white-space: pre-wrap;">{{ resume_text }}</pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Applicants for {{ job.title }}</h2>
+{% if applicants %}
+  {% for app in applicants %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">{{ app.name or 'Applicant #' ~ app.id }}</h5>
+        <p><strong>Match Score:</strong> {{ app.match_score }}%</p>
+        <p><strong>Skills:</strong> {{ app.resume_text[:100] }}...</p>
+        <p><strong>Resume:</strong> <a href="{{ url_for('static', filename='uploads/resumes/' ~ app.id ~ '/' ~ app.name ~ '.pdf') }}" target="_blank">Download</a></p>
+        <form method="POST" action="{{ url_for('main.update_status', app_id=app.id) }}">
+          <label for="status-{{ app.id }}">Status:</label>
+          <select id="status-{{ app.id }}" name="status" class="form-select d-inline w-auto ms-2">
+            <option value="Applied" {% if app.status == 'Applied' %}selected{% endif %}>Applied</option>
+            <option value="Shortlisted" {% if app.status == 'Shortlisted' %}selected{% endif %}>Shortlisted</option>
+            <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+          <button type="submit" class="btn btn-sm btn-secondary ms-2">Update</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-info">No applicants for this job yet.</div>
+{% endif %}
+<a href="{{ url_for('employer.employer_dashboard') }}" class="btn btn-link">&larr; Back to Dashboard</a>
+{% endblock %}

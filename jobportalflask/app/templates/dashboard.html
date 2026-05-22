@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2>👋 Welcome, {{ current_user.username }}</h2>
+
+{% if current_user.is_employer %}
+  <p>This is your Employer Dashboard.</p>
+  <a href="{{ url_for('employer.post_job') }}" class="btn btn-success">Post a Job</a>
+  <a href="{{ url_for('employer.view_applicants') }}" class="btn btn-info">View Applicants</a>
+{% else %}
+  <p>This is your Applicant Dashboard.</p>
+
+  <!-- 📄 Resume Upload Section -->
+  <div class="card my-4">
+    <div class="card-header">Upload or Update Your Resume</div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('main.upload_resume') }}" enctype="multipart/form-data" id="resumeForm">
+        <div class="mb-3">
+          <input type="file" class="form-control" name="resume" required>
+        </div>
+        <div class="mb-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="use_ai" value="true" id="useAI">
+            <label class="form-check-label" for="useAI">
+              Use AI Analysis (slower but more detailed)
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="uploadBtn">
+          <span id="uploadText">Upload Resume</span>
+          <span id="loadingSpinner" style="display: none;">
+            <i class="fas fa-spinner fa-spin"></i> Analyzing...
+          </span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('resumeForm').addEventListener('submit', function() {
+      const uploadBtn = document.getElementById('uploadBtn');
+      const uploadText = document.getElementById('uploadText');
+      const loadingSpinner = document.getElementById('loadingSpinner');
+      const useAI = document.getElementById('useAI').checked;
+      
+      // Show loading state
+      uploadBtn.disabled = true;
+      uploadText.style.display = 'none';
+      loadingSpinner.style.display = 'inline';
+      
+      // Update loading message based on AI option
+      if (useAI) {
+        loadingSpinner.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI Analysis in progress...';
+      } else {
+        loadingSpinner.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Quick Analysis...';
+      }
+      
+      // Add a small delay to show the loading state
+      setTimeout(() => {
+        // Form will submit normally
+      }, 100);
+    });
+  </script>
+
+  <!-- 🕘 Resume History -->
+  {% if resume_history %}
+  <div class="card">
+    <div class="card-header">Resume Upload History</div>
+    <ul class="list-group list-group-flush">
+      {% for resume in resume_history %}
+      <li class="list-group-item">
+        {{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M') }} - {{ resume.filename }}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

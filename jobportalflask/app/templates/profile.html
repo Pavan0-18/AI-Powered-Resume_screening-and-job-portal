@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>👤 User Profile</h2>
+  <div class="card mb-4">
+    <div class="card-body">
+      <p><strong>Email:</strong> {{ user.email }}</p>
+      <p><strong>Role:</strong> {{ user.role|capitalize }}</p>
+    </div>
+  </div>
+
+  {% if user.is_employer %}
+    <h4>Your Posted Jobs</h4>
+    {% if jobs %}
+      <ul class="list-group mb-4">
+        {% for job in jobs %}
+          <li class="list-group-item">
+            <strong>{{ job.title }}</strong> — {{ job.location }}<br>
+            <small>{{ job.description[:100] }}...</small>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>You have not posted any jobs yet.</p>
+    {% endif %}
+  {% else %}
+    <h4>Your Resume Uploads</h4>
+    {% if resumes %}
+      <ul class="list-group mb-4">
+        {% for resume in resumes %}
+          <li class="list-group-item">
+            {{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M') }} — {{ resume.filename }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No resumes uploaded yet.</p>
+    {% endif %}
+    <h4>Your Applications</h4>
+    {% if applications %}
+      <ul class="list-group">
+        {% for app in applications %}
+          <li class="list-group-item">
+            <strong>{{ app.job.title }}</strong> — Status: {{ app.status }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No job applications yet.</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
