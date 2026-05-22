@@ -2,6 +2,7 @@ import os
 import logging
 import json
 import time
+import re
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -122,37 +123,17 @@ Job title:"""
         extracted_skills = extract_skills(resume_text)
         summary, _ = extract_summary_and_title(resume_text)
         
-        # Generate quick career advice based on skills
-        skill_gaps = []
-        if not any('cloud' in skill.lower() for skill in extracted_skills):
-            skill_gaps.append("Cloud Computing")
-        if not any('python' in skill.lower() for skill in extracted_skills):
-            skill_gaps.append("Python Programming")
-        if not any('database' in skill.lower() or 'sql' in skill.lower() for skill in extracted_skills):
-            skill_gaps.append("Database Management")
-            
-        # Calculate match score based on skill count
+        skill_gaps = _derive_skill_gaps(extracted_skills)
         match_score = min(85, len(extracted_skills) * 10)
-        
-        # Generate quick career advice
-        career_advice = f"Based on your {len(extracted_skills)} skills, focus on {', '.join(skill_gaps[:2]) if skill_gaps else 'advanced technologies'} for career growth."
-        
-        # Quick certification recommendations
+        career_advice = _build_career_advice(extracted_skills, skill_gaps)
         certifications = []
-        if skill_gaps:
-            if "Cloud Computing" in skill_gaps:
-                certifications.append("AWS Certified Cloud Practitioner")
-            if "Python Programming" in skill_gaps:
-                certifications.append("Python Programming Certification")
-            if "Database Management" in skill_gaps:
-                certifications.append("SQL Database Certification")
         
         analysis_time = time.time() - start_time
         logger.info(f"AI resume analysis completed in {analysis_time:.2f} seconds")
         
         return {
             "job_title": job_title,
-            "extracted_skills": extracted_skills[:10],  # Limit to top 10 skills
+            "extracted_skills": extracted_skills[:10],
             "skill_gaps": skill_gaps,
             "match_score": match_score,
             "career_advice": career_advice,
@@ -164,12 +145,12 @@ Job title:"""
         logger.error(f"Error analyzing resume: {e}")
         # Return a fast fallback response
         return {
-            "job_title": "Software Developer",
-            "extracted_skills": ["Programming", "Problem Solving"],
-            "skill_gaps": ["Cloud Computing", "DevOps"],
-            "match_score": 65,
-            "career_advice": "Consider strengthening your cloud and DevOps skills for broader job opportunities.",
-            "certification_recommendations": ["AWS Certified Cloud Practitioner", "Docker Certified Associate"]
+            "job_title": "",
+            "extracted_skills": [],
+            "skill_gaps": [],
+            "match_score": 0,
+            "career_advice": "We could not analyze the resume right now. Please try again.",
+            "certification_recommendations": []
         }
 
 def fast_resume_analysis(resume_text):
@@ -195,36 +176,16 @@ def fast_resume_analysis(resume_text):
         extracted_skills = extract_skills(resume_text)
         summary, title = extract_summary_and_title(resume_text)
         
-        # Quick skill gap analysis
-        skill_gaps = []
-        if not any('cloud' in skill.lower() for skill in extracted_skills):
-            skill_gaps.append("Cloud Computing")
-        if not any('python' in skill.lower() for skill in extracted_skills):
-            skill_gaps.append("Python Programming")
-        if not any('database' in skill.lower() or 'sql' in skill.lower() for skill in extracted_skills):
-            skill_gaps.append("Database Management")
-            
-        # Calculate match score
+        skill_gaps = _derive_skill_gaps(extracted_skills)
         match_score = min(85, len(extracted_skills) * 10)
-        
-        # Generate quick advice
-        career_advice = f"Based on your {len(extracted_skills)} skills, focus on {', '.join(skill_gaps[:2]) if skill_gaps else 'advanced technologies'} for career growth."
-        
-        # Quick certifications
+        career_advice = _build_career_advice(extracted_skills, skill_gaps)
         certifications = []
-        if skill_gaps:
-            if "Cloud Computing" in skill_gaps:
-                certifications.append("AWS Certified Cloud Practitioner")
-            if "Python Programming" in skill_gaps:
-                certifications.append("Python Programming Certification")
-            if "Database Management" in skill_gaps:
-                certifications.append("SQL Database Certification")
         
         analysis_time = time.time() - start_time
         logger.info(f"Fast resume analysis completed in {analysis_time:.2f} seconds")
         
         return {
-            "job_title": title or "Software Developer",
+            "job_title": title or "",
             "extracted_skills": extracted_skills[:10],
             "skill_gaps": skill_gaps,
             "match_score": match_score,
@@ -236,10 +197,36 @@ def fast_resume_analysis(resume_text):
     except Exception as e:
         logger.error(f"Error in fast resume analysis: {e}")
         return {
-            "job_title": "Software Developer",
-            "extracted_skills": ["Programming", "Problem Solving"],
-            "skill_gaps": ["Cloud Computing", "DevOps"],
-            "match_score": 65,
-            "career_advice": "Consider strengthening your cloud and DevOps skills for broader job opportunities.",
-            "certification_recommendations": ["AWS Certified Cloud Practitioner", "Docker Certified Associate"]
+            "job_title": "",
+            "extracted_skills": [],
+            "skill_gaps": [],
+            "match_score": 0,
+            "career_advice": "We could not analyze the resume right now. Please try again.",
+            "certification_recommendations": []
         }
+
+def _derive_skill_gaps(extracted_skills):
+    try:
+        from app.models import Job
+    except Exception:
+        return []
+
+    all_skills = []
+    for job in Job.query.all():
+        if job.skills_required:
+            parts = re.split(r"[,;/|]+", job.skills_required.lower())
+            all_skills.extend([item.strip() for item in parts if item.strip()])
+
+    if not all_skills:
+        return []
+
+    have = {skill.lower() for skill in extracted_skills or []}
+    gaps = [skill for skill in sorted(set(all_skills)) if skill not in have]
+    return gaps[:10]
+
+def _build_career_advice(extracted_skills, skill_gaps):
+    if not extracted_skills:
+        return "Add a skills section and quantified achievements to help matching."
+    if skill_gaps:
+        return "Focus on a few high-demand skills from current job postings to improve your match score."
+    return "Your skills align well with current postings. Highlight impact metrics and recent projects."

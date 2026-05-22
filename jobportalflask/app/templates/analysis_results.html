@@ -1,87 +1,101 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="card shadow-sm p-4">
-        <h2 class="mb-4 text-center">Resume Analysis Results</h2>
+<div class="card-lift">
+    <div class="section-title"><span>📊</span><h4 class="mb-0">Resume analysis</h4></div>
 
-        <div class="mb-3">
-            <h5>🎯 Predicted Job Title</h5>
-            <p class="text-primary fw-bold">{{ job_title }}</p>
-        </div>
-
-        <div class="mb-3">
-            <h5>📊 Match Score</h5>
-            <p class="text-success fw-bold">{{ match_score }}%</p>
-        </div>
-
-        <div class="mb-3">
-            <h5>🛠️ Extracted Skills</h5>
-            {% if extracted_skills %}
-                <ul class="list-group">
-                    {% for skill in extracted_skills %}
-                        <li class="list-group-item">{{ skill }}</li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p>No skills detected.</p>
-            {% endif %}
-        </div>
-
-        <div class="mb-3">
-            <h5>🚧 Skill Gaps</h5>
-            {% if skill_gaps %}
-                <ul class="list-group">
-                    {% for gap in skill_gaps %}
-                        <li class="list-group-item">{{ gap }}</li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p class="text-muted">No major skill gaps identified.</p>
-            {% endif %}
-        </div>
-
-        <div class="mb-3">
-            <h5>🧠 AI Counseling Advice</h5>
-            <div class="alert alert-info">
-                {{ ai_advice | safe }}
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="kpi-card">
+                <h6>Predicted Role</h6>
+                <h4 class="mb-0">{{ job_title or 'Not detected' }}</h4>
             </div>
-            {% if analysis_time %}
-            <small class="text-muted">Analysis completed in {{ analysis_time }}</small>
-            {% endif %}
         </div>
-
-        <div class="mb-3">
-            <h5>💡 Personalized Advice</h5>
-            {% if personal_advice %}
-                <ul class="list-group">
-                    {% for advice in personal_advice %}
-                        <li class="list-group-item">{{ advice }}</li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p class="text-muted">No additional advice.</p>
-            {% endif %}
-        </div>
-
-        <div class="mb-3">
-            <h5>🔎 Suggested Jobs for You</h5>
-            {% if suggested_jobs %}
-                <ul class="list-group">
-                    {% for job in suggested_jobs %}
-                        <li class="list-group-item">{{ job }}</li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p class="text-muted">No suggestions available.</p>
-            {% endif %}
-        </div>
-
-        <div class="mb-3">
-            <h5>📄 Full Resume Text</h5>
-            <div class="border p-3" style="background-color: #f8f9fa;">
-                <pre style="white-space: pre-wrap;">{{ resume_text }}</pre>
+        <div class="col-lg-4">
+            <div class="kpi-card">
+                <h6>Match Score</h6>
+                <h4 class="mb-0">{{ match_score }}%</h4>
             </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="kpi-card">
+                <h6>Analysis time</h6>
+                <h4 class="mb-0">{{ analysis_time or 'Instant' }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-6">
+            <div class="card-lift h-100">
+                <div class="section-title"><span>🛠️</span><h5 class="mb-0">Extracted skills</h5></div>
+                {% if extracted_skills %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for skill in extracted_skills %}
+                            <span class="badge-soft">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No skills detected.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-lift h-100">
+                <div class="section-title"><span>🚧</span><h5 class="mb-0">Skill gaps</h5></div>
+                {% if skill_gaps %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for gap in skill_gaps %}
+                            <span class="badge-soft">{{ gap }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No major gaps identified.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-6">
+            <div class="card-lift h-100">
+                <div class="section-title"><span>🧠</span><h5 class="mb-0">AI counseling</h5></div>
+                <div class="alert alert-info mb-0">{{ ai_advice | safe }}</div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-lift h-100">
+                <div class="section-title"><span>💡</span><h5 class="mb-0">Personal advice</h5></div>
+                {% if personal_advice %}
+                    <ul class="list-group list-group-flush">
+                        {% for advice in personal_advice %}
+                            <li class="list-group-item">{{ advice }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No additional advice.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card-lift mt-4">
+        <div class="section-title"><span>🔎</span><h5 class="mb-0">Suggested jobs</h5></div>
+        {% if suggested_jobs %}
+            <ul class="list-group list-group-flush">
+                {% for job in suggested_jobs %}
+                    <li class="list-group-item">{{ job }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted mb-0">No suggestions available.</p>
+        {% endif %}
+    </div>
+
+    <div class="card-lift mt-4">
+        <div class="section-title"><span>📄</span><h5 class="mb-0">Resume text</h5></div>
+        <div class="border p-3" style="background-color: #f8f9fa;">
+            <pre style="white-space: pre-wrap;">{{ resume_text }}</pre>
         </div>
     </div>
 </div>

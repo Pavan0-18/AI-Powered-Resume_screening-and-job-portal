@@ -2,79 +2,106 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<h2>👋 Welcome, {{ current_user.username }}</h2>
+<div class="card-lift mb-4">
+  <span class="badge-soft">Dashboard</span>
+  <h2 class="mt-3">Welcome, {{ current_user.email }}</h2>
+  <p class="text-muted mb-0">Your workspace for hiring decisions and career growth.</p>
+</div>
 
 {% if current_user.is_employer %}
-  <p>This is your Employer Dashboard.</p>
-  <a href="{{ url_for('employer.post_job') }}" class="btn btn-success">Post a Job</a>
-  <a href="{{ url_for('employer.view_applicants') }}" class="btn btn-info">View Applicants</a>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card-lift h-100">
+        <div class="section-title"><span>🧭</span><h4 class="mb-0">Employer actions</h4></div>
+        <p class="text-muted">Post roles, review applicants, and keep the pipeline moving.</p>
+        <div class="d-flex flex-wrap gap-3 mt-3">
+          <a href="{{ url_for('employer.post_job') }}" class="btn btn-accent">Post a Job</a>
+          <a href="{{ url_for('main.all_applicants') }}" class="btn btn-outline-accent">View Applicants</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="kpi-card h-100">
+        <h5>Hiring focus</h5>
+        <p class="text-muted">Prioritize applicants by match score and track their status in one view.</p>
+        <div class="mt-3 d-flex flex-column gap-2">
+          <span class="badge-soft">Shortlist high-fit candidates</span>
+          <span class="badge-soft">Update status in one click</span>
+          <span class="badge-soft">Review all roles at once</span>
+        </div>
+      </div>
+    </div>
+  </div>
 {% else %}
-  <p>This is your Applicant Dashboard.</p>
-
-  <!-- 📄 Resume Upload Section -->
-  <div class="card my-4">
-    <div class="card-header">Upload or Update Your Resume</div>
-    <div class="card-body">
-      <form method="POST" action="{{ url_for('main.upload_resume') }}" enctype="multipart/form-data" id="resumeForm">
-        <div class="mb-3">
-          <input type="file" class="form-control" name="resume" required>
-        </div>
-        <div class="mb-3">
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="use_ai" value="true" id="useAI">
-            <label class="form-check-label" for="useAI">
-              Use AI Analysis (slower but more detailed)
-            </label>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card-lift">
+        <div class="section-title"><span>📄</span><h4 class="mb-0">Resume analysis</h4></div>
+        <p class="text-muted">Upload a resume to get skills, gaps, and advice instantly.</p>
+        <form method="POST" action="{{ url_for('main.upload_resume') }}" enctype="multipart/form-data" id="resumeForm">
+          <div class="mb-3">
+            <input type="file" class="form-control" name="resume" required>
           </div>
-        </div>
-        <button type="submit" class="btn btn-primary" id="uploadBtn">
-          <span id="uploadText">Upload Resume</span>
-          <span id="loadingSpinner" style="display: none;">
-            <i class="fas fa-spinner fa-spin"></i> Analyzing...
-          </span>
-        </button>
-      </form>
+          <div class="mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="use_ai" value="true" id="useAI">
+              <label class="form-check-label" for="useAI">
+                Use AI Analysis (slower but more detailed)
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-accent" id="uploadBtn">
+            <span id="uploadText">Upload Resume</span>
+            <span id="loadingSpinner" style="display: none;">
+              <span class="spinner-border spinner-border-sm"></span> Analyzing...
+            </span>
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card-lift h-100">
+        <div class="section-title"><span>🚀</span><h4 class="mb-0">Next steps</h4></div>
+        <ul class="list-unstyled text-muted mb-0">
+          <li>Refine your resume with the latest feedback.</li>
+          <li>Save roles that fit your new skill focus.</li>
+          <li>Track all applications in one place.</li>
+        </ul>
+      </div>
     </div>
   </div>
 
-  <script>
-    document.getElementById('resumeForm').addEventListener('submit', function() {
-      const uploadBtn = document.getElementById('uploadBtn');
-      const uploadText = document.getElementById('uploadText');
-      const loadingSpinner = document.getElementById('loadingSpinner');
-      const useAI = document.getElementById('useAI').checked;
-      
-      // Show loading state
-      uploadBtn.disabled = true;
-      uploadText.style.display = 'none';
-      loadingSpinner.style.display = 'inline';
-      
-      // Update loading message based on AI option
-      if (useAI) {
-        loadingSpinner.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI Analysis in progress...';
-      } else {
-        loadingSpinner.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Quick Analysis...';
-      }
-      
-      // Add a small delay to show the loading state
-      setTimeout(() => {
-        // Form will submit normally
-      }, 100);
-    });
-  </script>
-
-  <!-- 🕘 Resume History -->
   {% if resume_history %}
-  <div class="card">
-    <div class="card-header">Resume Upload History</div>
+  <div class="card-lift mt-4">
+    <div class="section-title"><span>🕘</span><h4 class="mb-0">Resume history</h4></div>
     <ul class="list-group list-group-flush">
       {% for resume in resume_history %}
-      <li class="list-group-item">
-        {{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M') }} - {{ resume.filename }}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M') }} - {{ resume.filename }}</span>
+        <a class="btn btn-sm btn-outline-accent" href="{{ url_for('main.download_resume', resume_id=resume.id) }}">Download</a>
       </li>
       {% endfor %}
     </ul>
   </div>
   {% endif %}
 {% endif %}
+
+<script>
+  document.getElementById('resumeForm')?.addEventListener('submit', function() {
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadText = document.getElementById('uploadText');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const useAI = document.getElementById('useAI').checked;
+
+    uploadBtn.disabled = true;
+    uploadText.style.display = 'none';
+    loadingSpinner.style.display = 'inline';
+
+    if (useAI) {
+      loadingSpinner.innerHTML = '<span class="spinner-border spinner-border-sm"></span> AI Analysis in progress...';
+    } else {
+      loadingSpinner.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Quick Analysis...';
+    }
+  });
+</script>
 {% endblock %}

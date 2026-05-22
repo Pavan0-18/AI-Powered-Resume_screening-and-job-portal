@@ -1,31 +1,35 @@
 {% extends 'base.html' %}
 {% block title %}All Applicants{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h2>All Applicants for Your Jobs</h2>
+<div class="card-lift">
+  <div class="section-title"><span>🧑‍💼</span><h4 class="mb-0">All applicants</h4></div>
   {% if all_applicants %}
-    <table class="table table-bordered mt-3">
-      <thead>
-        <tr>
-          <th>Job Title</th>
-          <th>Applicant</th>
-          <th>Status</th>
-          <th>Applied On</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for entry in all_applicants %}
-        <tr>
-          <td>{{ entry.job.title }}</td>
-          <td>{{ entry.application.applicant.email if entry.application.applicant else 'N/A' }}</td>
-          <td>{{ entry.application.status }}</td>
-          <td>{{ entry.application.applied_on.strftime('%Y-%m-%d') if entry.application.applied_on else 'N/A' }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-responsive mt-3">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Job Title</th>
+            <th>Applicant</th>
+            <th>Status</th>
+            <th>Applied On</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in all_applicants %}
+          <tr>
+            <td>{{ entry.job.title }}</td>
+            <td>{{ entry.application.applicant.email if entry.application.applicant else 'N/A' }}</td>
+            <td>
+              <span class="status-badge status-{{ entry.application.status|lower|replace(' ', '-') }}">{{ entry.application.status }}</span>
+            </td>
+            <td>{{ entry.application.applied_on.strftime('%Y-%m-%d') if entry.application.applied_on else 'N/A' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   {% else %}
-    <div class="alert alert-info">No applicants yet for your jobs.</div>
+    <p class="text-muted mb-0">No applicants yet for your jobs.</p>
   {% endif %}
 </div>
 {% endblock %}

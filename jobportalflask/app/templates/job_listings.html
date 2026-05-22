@@ -2,30 +2,35 @@
 {% block title %}Available Jobs{% endblock %}
 
 {% block content %}
-<h2>📄 Job Listings</h2>
+<div class="card-lift mb-4">
+  <div class="section-title"><span>📄</span><h4 class="mb-0">Job listings</h4></div>
+  <p class="text-muted">Browse curated openings and save the ones you want to revisit.</p>
+</div>
 
 {% if jobs %}
-  <div class="list-group mt-4">
+  <div class="list-group">
     {% for job in jobs %}
-      <div class="list-group-item">
-        <h5>{{ job.title }}</h5>
-        <p>{{ job.description[:200] }}...</p>
-        <small>
-          <strong>Location:</strong> {{ job.location }} |
-          <strong>Experience:</strong> {{ job.experience_required }} |
-          <strong>Education:</strong> {{ job.education_required }}
-        </small><br>
-
-        <form method="POST" action="{{ url_for('main.apply_job', job_id=job.id) }}" class="d-inline">
-          <button type="submit" class="btn btn-sm btn-primary mt-2">Apply</button>
-        </form>
-        <a href="{{ url_for('main.save_job', job_id=job.id) }}" class="btn btn-sm btn-outline-secondary mt-2">Save</a>
+      <div class="list-group-item card-lift mb-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5>{{ job.title }}</h5>
+            <p class="text-muted mb-2">{{ job.location }} • {{ job.experience_required }}</p>
+          </div>
+          <span class="badge-soft">{{ job.education_required }}</span>
+        </div>
+        <p class="text-muted">{{ job.description[:200] }}{% if job.description|length > 200 %}...{% endif %}</p>
+        <div class="d-flex gap-2">
+          <form method="POST" action="{{ url_for('main.apply_job', job_id=job.id) }}">
+            <button type="submit" class="btn btn-accent btn-sm">Apply</button>
+          </form>
+          <a href="{{ url_for('main.save_job', job_id=job.id) }}" class="btn btn-outline-accent btn-sm">Save</a>
+        </div>
       </div>
     {% endfor %}
   </div>
 {% else %}
-  <p>No jobs available currently.</p>
+  <div class="card-lift">No jobs available currently.</div>
 {% endif %}
 
-<a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+<a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-accent mt-3">Back to Dashboard</a>
 {% endblock %}

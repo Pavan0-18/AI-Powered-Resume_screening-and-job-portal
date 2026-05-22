@@ -2,38 +2,41 @@
 {% block title %}Post a Job{% endblock %}
 
 {% block content %}
-<h2>📤 Post a New Job</h2>
-<form method="POST" class="mt-4">
-  <div class="mb-3">
-    <label for="title" class="form-label">Job Title</label>
-    <input type="text" class="form-control" id="title" name="title" required>
-  </div>
+<div class="card-lift">
+  <div class="section-title"><span>📤</span><h4 class="mb-0">Post a new job</h4></div>
+  <p class="text-muted">Share the key requirements and attract the right applicants.</p>
+  <form method="POST" class="mt-4">
+    <div class="mb-3">
+      <label for="title" class="form-label">Job Title</label>
+      <input type="text" class="form-control" id="title" name="title" required>
+    </div>
 
-  <div class="mb-3">
-    <label for="description" class="form-label">Job Description</label>
-    <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
-  </div>
+    <div class="mb-3">
+      <label for="description" class="form-label">Job Description</label>
+      <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+    </div>
 
-  <div class="mb-3">
-    <label for="skills" class="form-label">Skills Required</label>
-    <input type="text" class="form-control" id="skills" name="skills" placeholder="e.g. Python, Flask, SQL" required>
-  </div>
+    <div class="mb-3">
+      <label for="skills" class="form-label">Skills Required</label>
+      <input type="text" class="form-control" id="skills" name="skills" placeholder="e.g. Python, Flask, SQL" required>
+    </div>
 
-  <div class="mb-3">
-    <label for="location" class="form-label">Location</label>
-    <input type="text" class="form-control" id="location" name="location" required>
-  </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label for="location" class="form-label">Location</label>
+        <input type="text" class="form-control" id="location" name="location" required>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label for="experience" class="form-label">Experience Required</label>
+        <input type="text" class="form-control" id="experience" name="experience" required>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label for="education" class="form-label">Education Required</label>
+        <input type="text" class="form-control" id="education" name="education" required>
+      </div>
+    </div>
 
-  <div class="mb-3">
-    <label for="experience" class="form-label">Experience Required</label>
-    <input type="text" class="form-control" id="experience" name="experience" required>
-  </div>
-
-  <div class="mb-3">
-    <label for="education" class="form-label">Education Required</label>
-    <input type="text" class="form-control" id="education" name="education" required>
-  </div>
-
-  <button type="submit" class="btn btn-primary">Post Job</button>
-</form>
+    <button type="submit" class="btn btn-accent">Post Job</button>
+  </form>
+</div>
 {% endblock %}

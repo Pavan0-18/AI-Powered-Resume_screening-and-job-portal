@@ -2,32 +2,36 @@
 {% block title %}Resume Upload History{% endblock %}
 
 {% block content %}
-<h2>📜 Your Resume Upload History</h2>
+<div class="card-lift">
+  <div class="section-title"><span>📜</span><h4 class="mb-0">Resume history</h4></div>
 
-{% if resumes %}
-  <table class="table mt-4">
-    <thead>
-      <tr>
-        <th>Uploaded At</th>
-        <th>File Name</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for resume in resumes %}
-        <tr>
-          <td>{{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
-          <td>{{ resume.filename }}</td>
-          <td>
-            <a href="{{ url_for('static', filename='uploads/' + resume.filename) }}" target="_blank" class="btn btn-sm btn-outline-info">View</a>
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-{% else %}
-  <p>You haven't uploaded any resumes yet.</p>
-{% endif %}
+  {% if resumes %}
+    <div class="table-responsive mt-3">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Uploaded At</th>
+            <th>File Name</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for resume in resumes %}
+            <tr>
+              <td>{{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>{{ resume.filename }}</td>
+              <td>
+                <a href="{{ url_for('main.download_resume', resume_id=resume.id) }}" class="btn btn-sm btn-outline-accent">Download</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">You haven't uploaded any resumes yet.</p>
+  {% endif %}
 
-<a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+  <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-accent mt-3">Back to Dashboard</a>
+</div>
 {% endblock %}

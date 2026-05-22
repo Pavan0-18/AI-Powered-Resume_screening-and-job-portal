@@ -1,20 +1,14 @@
-from flask import Blueprint, render_template, request, jsonify, flash
-from flask_login import login_required
-from app.utils.resume_parser import extract_text_from_pdf, extract_skills, extract_summary_and_title
-from app.utils.skill_matcher import skill_gap_analysis, compute_match_score
-from app.utils.counsellor import generate_counselling_advice, suggest_jobs
 import os
+from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for, send_from_directory, abort, current_app
+from flask_login import login_required, current_user
+from app.utils.resume_parser import extract_text_from_pdf
+from app.utils.counsellor import generate_counselling_advice, suggest_jobs
 from app.models import Job, SavedJob, ResumeHistory, JobApplication
-from flask import redirect, url_for
 from app import db
-from werkzeug.utils import secure_filename
-from flask import current_app
-from app.utils.skill_matcher import match_skills
-from datetime import datetime
-from app.chatbot_engine import analyze_resume_for_career_advice, fast_resume_analysis
+from app.chatbot_engine import analyze_resume_for_career_advice, fast_resume_analysis, get_chatbot_response
+from sqlalchemy import or_
 main = Blueprint('main', __name__)
 from app.utils1 import save_resume
-from app.utils.resume_parser import extract_text_from_pdf
 
 @main.route('/all_applicants')
 @login_required
@@ -60,6 +54,15 @@ def upload_resume():
         
         # Step 2: Extract text (fast)
         resume_text = extract_text_from_pdf(file_path)
+
+        # Store resume upload history
+        history_entry = ResumeHistory(
+            user_id=current_user.id,
+            resume_text=resume_text,
+            filename=file.filename
+        )
+        db.session.add(history_entry)
+        db.session.commit()
         
         # Step 3: Choose analysis method based on preference
         use_ai_analysis = request.form.get('use_ai', 'false').lower() == 'true'
@@ -74,17 +77,11 @@ def upload_resume():
             print("Fast Analysis Response:", ai_data)
 
         if 'error' in ai_data:
-            flash('AI service failed. Using manual fallback logic.', 'warning')
-            extracted_skills = extract_skills(resume_text)
-            summary, title = extract_summary_and_title(resume_text)
-            ai_data = {
-                "job_title": title,
-                "extracted_skills": extracted_skills,
-                "skill_gaps": ["Cloud Computing", "Docker", "Kubernetes"],
-                "match_score": 60,
-                "career_advice": "Consider strengthening your cloud and DevOps skills for broader job opportunities.",
-                "certification_recommendations": ["AWS Certified Cloud Practitioner", "Docker Certified Associate"]
-            }
+            flash('AI service failed. Using fast analysis instead.', 'warning')
+            ai_data = fast_resume_analysis(resume_text)
+            if 'error' in ai_data:
+                flash('Resume analysis failed. Please try again.', 'danger')
+                return redirect(url_for('main.dashboard'))
 
         # Use the utility functions for extra advice and job suggestions
         personal_advice = generate_counselling_advice(ai_data['extracted_skills'])
@@ -112,9 +109,6 @@ def upload_resume():
         flash(f'Error processing resume: {str(e)}', 'danger')
         return redirect(url_for('main.dashboard'))
 
-
-from app.models import Job, JobApplication, User
-from flask_login import current_user
 
 @main.route('/apply/<int:job_id>', methods=['POST'])
 @login_required
@@ -144,7 +138,7 @@ def view_applicants(job_id):
         flash("Access denied.")
         return redirect(url_for('main.dashboard'))
     applicants = job.applications
-    return render_template('employer_applicants.html', job=job, applicants=applicants)
+    return render_template('employer/applicants.html', job=job, applicants=applicants)
 
 @main.route('/update_status/<int:app_id>', methods=['POST'])
 @login_required
@@ -174,34 +168,26 @@ main_bp = main
 @main.route('/resume_history')
 @login_required
 def resume_history():
-    history = ResumeHistory.query.filter_by(user_id=current_user.id).order_by(ResumeHistory.uploaded_on.desc()).all()
+    history = ResumeHistory.query.filter_by(user_id=current_user.id).order_by(ResumeHistory.uploaded_at.desc()).all()
     return render_template('resume_history.html', history=history)
 # routes.py (in main_bp)
-from app.models import Job, JobApplication, db
-from flask_login import current_user, login_required
-from flask import render_template, request, redirect, url_for, flash
-
 @main_bp.route('/jobs')
 @login_required
 def list_jobs():
-    jobs = Job.query.all()
-    return render_template('jobs.html', jobs=jobs)
+    q = request.args.get('q', '').strip()
+    location = request.args.get('location', '').strip()
+    skill = request.args.get('skill', '').strip()
 
-@main_bp.route('/apply/<int:job_id>', methods=['POST'])
-@login_required
-def apply_to_job(job_id):
-    job = Job.query.get_or_404(job_id)
-    existing = JobApplication.query.filter_by(job_id=job.id, applicant_id=current_user.id).first()
-    if existing:
-        flash('Already applied to this job.', 'warning')
-    else:
-        app = JobApplication(job_id=job.id, applicant_id=current_user.id, resume=current_user.resume_filename)
-        db.session.add(app)
-        db.session.commit()
-        flash('Application submitted.', 'success')
-    return redirect(url_for('main.list_jobs'))
-from flask import render_template, request, jsonify
-from app.chatbot_engine import get_chatbot_response
+    query = Job.query
+    if q:
+        query = query.filter(or_(Job.title.ilike(f"%{q}%"), Job.description.ilike(f"%{q}%")))
+    if location:
+        query = query.filter(Job.location.ilike(f"%{location}%"))
+    if skill:
+        query = query.filter(Job.skills_required.ilike(f"%{skill}%"))
+
+    jobs = query.order_by(Job.id.desc()).all()
+    return render_template('jobs.html', jobs=jobs)
 
 @main.route('/chatbot', methods=['GET', 'POST'])
 @login_required
@@ -237,4 +223,14 @@ def profile():
         resumes = ResumeHistory.query.filter_by(user_id=user.id).order_by(ResumeHistory.uploaded_at.desc()).all()
         applications = JobApplication.query.filter_by(applicant_id=user.id).all()
         return render_template('profile.html', user=user, resumes=resumes, applications=applications)
+
+@main.route('/resume/<int:resume_id>')
+@login_required
+def download_resume(resume_id):
+    resume = ResumeHistory.query.get_or_404(resume_id)
+    if resume.user_id != current_user.id:
+        abort(403)
+
+    directory = os.path.join(current_app.root_path, 'uploads', 'resumes', str(current_user.id))
+    return send_from_directory(directory, resume.filename, as_attachment=True)
 

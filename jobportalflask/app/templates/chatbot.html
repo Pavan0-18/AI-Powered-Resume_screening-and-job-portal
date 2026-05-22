@@ -1,14 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="container mt-4">
-    <h2>AI Career Counseling Chatbot</h2>
+<div class="card-lift">
+    <div class="section-title"><span>💬</span><h4 class="mb-0">AI career counselor</h4></div>
+    <p class="text-muted">Ask about career moves, resumes, or interview prep.</p>
 
-    <div id="chat" class="mb-3 border p-3" style="height: 300px; overflow-y: auto; background: #f9f9f9;"></div>
-    <div id="chat-error" class="alert alert-danger" style="display:none;"></div>
-    <form id="chat-form">
+    <div id="chat" class="chat-window d-flex flex-column gap-2"></div>
+    <div id="chat-error" class="alert alert-danger mt-3" style="display:none;"></div>
+
+    <form id="chat-form" class="mt-3">
         <div class="input-group">
             <input type="text" id="chat-input" class="form-control" placeholder="Ask a question..." required>
-            <button type="submit" class="btn btn-primary">Send</button>
+            <button type="submit" class="btn btn-accent">Send</button>
         </div>
     </form>
     <div id="chat-loading" style="display:none;" class="mt-2"><span class="spinner-border spinner-border-sm"></span> AI is thinking...</div>
@@ -27,7 +29,7 @@ chatForm.addEventListener('submit', async function (e) {
     if (!userMessage) return;
 
     // Show user message
-    chatBox.innerHTML += `<div><strong>You:</strong> ${userMessage}</div>`;
+    chatBox.innerHTML += `<div class="chat-bubble chat-user"><strong>You:</strong> ${userMessage}</div>`;
     chatInput.value = '';
     chatError.style.display = 'none';
     chatLoading.style.display = 'block';
@@ -40,11 +42,11 @@ chatForm.addEventListener('submit', async function (e) {
         });
 
         const data = await res.json();
-        chatBox.innerHTML += `<div><strong>AI:</strong> ${data.response}</div>`;
+        chatBox.innerHTML += `<div class="chat-bubble chat-ai"><strong>AI:</strong> ${data.response}</div>`;
         chatBox.scrollTop = chatBox.scrollHeight;
         chatLoading.style.display = 'none';
     } catch (err) {
-        chatBox.innerHTML += `<div><strong>AI:</strong> Failed to respond.</div>`;
+        chatBox.innerHTML += `<div class="chat-bubble chat-ai"><strong>AI:</strong> Failed to respond.</div>`;
         chatError.textContent = 'Error: Could not connect to the AI backend.';
         chatError.style.display = 'block';
         chatLoading.style.display = 'none';

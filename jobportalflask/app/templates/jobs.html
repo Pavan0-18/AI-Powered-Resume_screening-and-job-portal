@@ -1,29 +1,53 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container mt-5">
-    <h2 class="text-center mb-4">Available Jobs</h2>
+<div class="card-lift mb-4">
+    <div class="section-title"><span>💼</span><h4 class="mb-0">Open roles</h4></div>
+    <p class="text-muted">Filter by role, location, or skills to find high-fit opportunities.</p>
+    <form method="get" class="filter-bar mt-3">
+        <div class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="q" value="{{ request.args.get('q', '') }}" class="form-control" placeholder="Role or keyword">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="location" value="{{ request.args.get('location', '') }}" class="form-control" placeholder="Location">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="skill" value="{{ request.args.get('skill', '') }}" class="form-control" placeholder="Skill">
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-accent">Go</button>
+            </div>
+        </div>
+    </form>
+</div>
 
-    {% if jobs %}
-        <div class="row row-cols-1 row-cols-md-2 g-4">
-            {% for job in jobs %}
-            <div class="col">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ job.title }}</h5>
-                        <p class="card-text">{{ job.description }}</p>
-                        <form action="{{ url_for('main.apply_to_job', job_id=job.id) }}" method="post">
-                            <button type="submit" class="btn btn-primary">Apply</button>
-                        </form>
+{% if jobs %}
+    <div class="row row-cols-1 row-cols-lg-2 g-4">
+        {% for job in jobs %}
+        <div class="col">
+            <div class="card-lift h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5>{{ job.title }}</h5>
+                        <p class="text-muted mb-2">{{ job.location or 'Remote / Flexible' }}</p>
                     </div>
+                    <span class="badge-soft">{{ job.experience_required or 'Experience varies' }}</span>
+                </div>
+                <p class="text-muted">{{ job.description[:200] }}{% if job.description|length > 200 %}...{% endif %}</p>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <form action="{{ url_for('main.apply_job', job_id=job.id) }}" method="post">
+                        <button type="submit" class="btn btn-accent btn-sm">Apply</button>
+                    </form>
+                    <a href="{{ url_for('main.save_job', job_id=job.id) }}" class="btn btn-outline-accent btn-sm">Save</a>
                 </div>
             </div>
-            {% endfor %}
         </div>
-    {% else %}
-        <div class="alert alert-info text-center mt-4">
-            No jobs available right now.
-        </div>
-    {% endif %}
-</div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card-lift text-center">
+        <p class="mb-0">No jobs match the current filters. Try a different search.</p>
+    </div>
+{% endif %}
 {% endblock %}

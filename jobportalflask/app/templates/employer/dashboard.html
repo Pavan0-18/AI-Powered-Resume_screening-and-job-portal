@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Employer Dashboard{% endblock %}
+{% block content %}
+<div class="card-lift mb-4">
+  <div class="section-title"><span>🏢</span><h4 class="mb-0">Employer dashboard</h4></div>
+  <p class="text-muted">Track your postings and review applicants from one place.</p>
+  <div class="d-flex flex-wrap gap-3">
+    <a href="{{ url_for('employer.post_job') }}" class="btn btn-accent">Post a Job</a>
+    <a href="{{ url_for('main.all_applicants') }}" class="btn btn-outline-accent">View Applicants</a>
+  </div>
+</div>
+
+<div class="card-lift">
+  <div class="section-title"><span>📌</span><h4 class="mb-0">Active postings</h4></div>
+  {% if jobs %}
+    <div class="row g-3">
+      {% for job in jobs %}
+        <div class="col-lg-6">
+          <div class="card-lift h-100">
+            <h5>{{ job.title }}</h5>
+            <p class="text-muted">{{ job.location }} • {{ job.experience_required }}</p>
+            <p class="text-muted mb-0">{{ job.description[:140] }}{% if job.description|length > 140 %}...{% endif %}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">No jobs posted yet. Create your first opening.</p>
+  {% endif %}
+</div>
+{% endblock %}
